@@ -81,3 +81,105 @@ Locally, the frontend calls `http://localhost:3000/api`; on Vercel, it calls `/a
 `database/schema.sql` is the old MySQL schema and is not used by this MongoDB version. Existing records in MySQL are not automatically copied to MongoDB; import them into MongoDB before using them in the application.
 "# mgm-isp" 
 "# mgm-isp" 
+
+## What Was Done (Git, GitHub, GitLab, Database, Accounts)
+
+### 1. Local Git repository
+- បង្កើត `.gitignore` (មិនដាក់ `node_modules/`, `.env`, logs, `build/`, `dist/`, IDE files ក្នុង Git)
+- `git init` និងប្តូរឈ្មោះ branch ទៅ `main`
+- កំណត់ author សម្រាប់ repo នេះ៖ `Eung Savna <eungsavna123@gmail.com>`
+- Commit ដំបូង `4b30e1e` — **Initial version of MGM ISP management system v1.0.0** (19 files, 3,431 insertions)
+- បាន push `main` ទៅទាំង GitLab និង GitHub
+
+### 2. Two remotes (GitLab + GitHub)
+
+| Remote | Platform | URL | Push command |
+| --- | --- | --- | --- |
+| `origin` | GitLab | https://gitlab.com/n-group140653/n-project.git | `git push origin main` |
+| `github` | GitHub | https://github.com/Savna/midterm_project.git | `git push github main` |
+
+ទាំងពីរ remote មាន `main` ដូចគ្នា (commit `4b30e1e`)។ ពេល main មានការកែប្រែថ្មី ត្រូវ push ទៅទាំងពីរ platform៖
+
+```powershell
+git push origin main
+git push github main
+```
+
+### 3. Application running + database
+- Backend ដំណើរការនៅ http://localhost:3000 (Node.js/Express)
+- MongoDB local `mongodb://127.0.0.1:27017`, database `mgm_isp`
+- ពិនិត្យទំនាក់ទំនង៖ http://localhost:3000/api/health → `"database":"connected"`
+- MongoDB service ត្រូវដំណើរការ (`Get-Service MongoDB`)
+
+### 4. Accounts and first data
+- បង្កើត administrator ដំបូងតាម login page → **Create the first administrator** (username `admin`, role `Admin`) — ពាក្យសម្ងាត់រក្សាទុកជា scrypt hash ក្នុង MongoDB មិនមែន plaintext
+- បង្កើត customer ដំបូង `CUS-0001` — **Sok Dara** (Individual, Active, Phnom Penh) ជាមួយ customer portal account (`sokdara`, role `Customer`, linked to customer #1)
+- Admin អាចបន្ថែម customer ថ្មីតាម **Customers → + Add Customer** ដោយត្រូវបំពេញ Login Username (3–64 chars) និង Login Password (12–128 chars) សម្រាប់ customer portal
+
+### 5. Navicat (viewing MongoDB)
+- បង្កើត connection ប្រភេទ **MongoDB** ធម្មតា (មិនមែន **MongoDB Atlas**)
+- Host `localhost`, Port `27017`, Authentication `None`, SSL off, SRV record off
+- បើជ្រើស MongoDB Atlas នឹងឃើញ error "There are problems initializing connection settings"
+
+## Team Collaboration — ក្រុមការងារពីរអាចចូល គ្រប់គ្រង និងបន្តការងារ
+
+Project នេះអាចឲ្យ **ក្រុមការងារពីរ (Team A / Team B)** ចូលមើល គ្រប់គ្រង បន្តអភិវឌ្ឍន៍ និង fix code បានក្នុងពេលតែមួយ ដោយប្រើ GitLab និង GitHub។
+
+### How to give access
+- **GitLab:** Project → **Manage → Members → Invite members** (role `Developer` ឬ `Maintainer`) — https://gitlab.com/n-group140653/n-project
+- **GitHub:** Repository → **Settings → Collaborators → Add people** — https://github.com/Savna/midterm_project
+
+### Workflow for two teams (Team A / Team B)
+1. **Clone** (លើកដំបូង)៖
+   ```powershell
+   git clone https://gitlab.com/n-group140653/n-project.git
+   # ឬ
+   git clone https://github.com/Savna/midterm_project.git
+   ```
+2. **Pull កូដថ្មីៗ** មុនចាប់ផ្តើមការងារ៖
+   ```powershell
+   git pull origin main
+   ```
+3. **បង្កើត branch ផ្ទាល់ខ្លួន** (កុំកែកូដលើ main ដោយផ្ទាល់)៖
+   ```powershell
+   git switch -c feature/team-a-change
+   ```
+4. **កែ / បន្ថែម code** រួច stage និង commit៖
+   ```powershell
+   git add .
+   git commit -m "Describe your change"
+   ```
+5. **Push branch** ទៅ remote៖
+   ```powershell
+   git push -u origin feature/team-a-change
+   ```
+6. **បង្កើត Merge Request (GitLab) ឬ Pull Request (GitHub)** ពី branch ទៅ `main` → ក្រុមផ្សេង review → Merge
+7. **ក្រោយ merge** update main ក្នុងម៉ាស៊ីនខ្លួន៖
+   ```powershell
+   git switch main
+   git pull origin main
+   ```
+
+### Rules for both teams
+- Pull មុនពេលចាប់ផ្តើម និង pull មុនពេល push
+- ការកែប្រែធំៗ ត្រូវធ្វើតាម branch + Merge/Pull Request ដើម្បីឲ្យក្រុមផ្សេង review
+- បើមាន conflict៖ បើក file ជ្រើសរើស code ត្រឹមត្រូវ → `git add .` → `git commit -m "Resolve conflict"` → `git push`
+- បើ commit ណាមួយមានបញ្ហា៖
+  ```powershell
+  git log --oneline
+  git revert <commit-id>
+  git push
+  ```
+- Sync ទៅទាំងពីរ remote ពេល main ផ្លាស់ប្តូរ៖
+  ```powershell
+  git push origin main
+  git push github main
+  ```
+
+### Run the project after pulling
+```powershell
+cd backend
+npm install
+npm start
+```
+Open http://localhost:3000 — health check at http://localhost:3000/api/health
