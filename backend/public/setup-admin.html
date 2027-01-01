@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Set Up Administrator | MGM ISP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="login-page">
+  <main class="auth-card">
+    <section class="auth-showcase">
+      <div class="auth-brand"><div class="brand-mark">M</div><div><strong>MGM ISP</strong><span>Management System</span></div></div>
+      <div class="auth-showcase-copy">
+        <div class="auth-kicker">Secure first-time setup</div>
+        <h1>Start with a secure administrator account.</h1>
+        <p>This one-time setup is available only while the connected MongoDB database has no user accounts.</p>
+      </div>
+      <div class="auth-status"><span></span> Credentials are stored securely</div>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-panel-inner">
+        <a class="auth-mobile-brand" href="login.html"><div class="brand-mark">M</div><strong>MGM ISP</strong></a>
+        <div class="auth-heading">
+          <span>Initial setup</span>
+          <h2>Create administrator</h2>
+          <p>Choose credentials for the first system administrator.</p>
+        </div>
+        <form class="auth-form" id="setupForm" novalidate>
+          <div class="auth-field">
+            <label for="username">Administrator username</label>
+            <input id="username" autocomplete="username" minlength="3" maxlength="64" required>
+          </div>
+          <div class="auth-field">
+            <label for="password">Password (12 characters minimum)</label>
+            <input id="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+          </div>
+          <div class="auth-field">
+            <label for="confirmPassword">Confirm password</label>
+            <input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+          </div>
+          <div class="auth-error" id="setupError" role="alert"></div>
+          <button class="auth-submit" id="setupButton" type="submit"><span>Create administrator</span><b>→</b></button>
+        </form>
+        <p class="auth-footer"><a href="login.html">Back to sign in</a></p>
+      </div>
+    </section>
+  </main>
+  <script src="api-config.js"></script>
+  <script>
+    const form = document.getElementById('setupForm');
+    const error = document.getElementById('setupError');
+    const button = document.getElementById('setupButton');
+
+    fetch(`${window.MGM_API_BASE}/setup/status`)
+      .then(response => response.json())
+      .then(result => {
+        if (!result.success) throw new Error(result.message || 'Unable to check setup status');
+        if (!result.data.needsAdminSetup) {
+          window.location.replace('login.html');
+        }
+      })
+      .catch(() => {
+        error.textContent = 'Unable to check database setup. Make sure the API is running.';
+        button.disabled = true;
+      });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      error.textContent = '';
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      if (password !== document.getElementById('confirmPassword').value) {
+        error.textContent = 'The passwords do not match.';
+        return;
+      }
+      button.disabled = true;
+      button.querySelector('span').textContent = 'Creating account...';
+      try {
+        const response = await fetch(`${window.MGM_API_BASE}/setup/admin`, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ username, password })
+        });
+        const result = await response.json();
+        if (!result.success) throw new Error(result.message || 'Unable to create administrator');
+        localStorage.setItem('mgmRememberedUser', username);
+        window.location.replace('login.html?role=admin');
+      } catch (setupError) {
+        error.textContent = setupError.message || 'Unable to create administrator.';
+        button.disabled = false;
+        button.querySelector('span').textContent = 'Create administrator';
+      }
+    });
+  </script>
+</body>
+</html>

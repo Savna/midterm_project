@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | MGM ISP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="login-page">
+  <main class="auth-card">
+    <section class="auth-showcase">
+      <div class="auth-brand"><div class="brand-mark">M</div><div><strong>MGM ISP</strong><span>Management System</span></div></div>
+      <div class="auth-showcase-copy">
+        <div class="auth-kicker">ISP Operations Platform</div>
+        <h1>Reliable connectivity.<br>Effortless operations.</h1>
+        <p>Manage customers, subscriptions, payments, network operations, and support from one secure workspace.</p>
+      </div>
+      <div class="auth-status" id="apiStatus"><span></span> Checking database connection...</div>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-panel-inner">
+        <a class="auth-mobile-brand" href="login.html"><div class="brand-mark">M</div><strong>MGM ISP</strong></a>
+        <div class="auth-heading">
+          <span id="portalBadge">Customer Portal</span>
+          <h2>Welcome back</h2>
+          <p id="authDescription">Sign in to continue to your workspace.</p>
+        </div>
+        <div class="auth-role-tabs" role="tablist" aria-label="Login role">
+          <button type="button" class="auth-role active" data-role="customer" role="tab" aria-selected="true">Customer</button>
+          <button type="button" class="auth-role" data-role="admin" role="tab" aria-selected="false">Administrator</button>
+        </div>
+        <form class="auth-form" id="loginForm" novalidate>
+          <div class="auth-field">
+            <label for="username">Username</label>
+            <input id="username" name="username" autocomplete="username" placeholder="Enter your username" required>
+          </div>
+          <div class="auth-field">
+            <div class="auth-label-row"><label for="password">Password</label></div>
+            <div class="auth-password-wrap">
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+              <button type="button" id="togglePassword" aria-label="Show password">Show</button>
+            </div>
+          </div>
+          <div class="auth-options">
+            <label><input id="rememberMe" type="checkbox"> Remember me</label>
+          </div>
+          <div class="auth-error" id="loginError" role="alert"></div>
+          <button class="auth-submit" id="submitButton" type="submit"><span>Sign in</span><b>→</b></button>
+        </form>
+        <div class="auth-note" id="loginNote">Staff accounts are provided by your administrator.</div>
+        <div class="auth-note" id="setupPrompt" hidden></div>
+        <p class="auth-footer">Protected by MGM ISP secure authentication</p>
+      </div>
+    </section>
+  </main>
+  <script src="api-config.js"></script>
+  <script>
+    let loginType = 'customer';
+    const form = document.getElementById('loginForm');
+    const roleButtons = document.querySelectorAll('.auth-role');
+    const error = document.getElementById('loginError');
+    const submitButton = document.getElementById('submitButton');
+
+    roleButtons.forEach(button => button.addEventListener('click', () => {
+      loginType = button.dataset.role;
+      roleButtons.forEach(item => {
+        item.classList.toggle('active', item === button);
+        item.setAttribute('aria-selected', item === button ? 'true' : 'false');
+      });
+      document.getElementById('portalBadge').textContent = loginType === 'admin' ? 'Administrator Portal' : 'Customer Portal';
+      document.getElementById('authDescription').textContent = loginType === 'admin'
+        ? 'Sign in with your administrator account.'
+        : 'Sign in to view your account and services.';
+      document.getElementById('loginNote').textContent = loginType === 'admin'
+        ? 'Use the administrator account created for your organization.'
+        : 'Customer accounts are created and managed by the administrator.';
+      error.textContent = '';
+    }));
+
+    document.getElementById('togglePassword').addEventListener('click', event => {
+      const password = document.getElementById('password');
+      const show = password.type === 'password';
+      password.type = show ? 'text' : 'password';
+      event.currentTarget.textContent = show ? 'Hide' : 'Show';
+      event.currentTarget.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      error.textContent = '';
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      if (!username || !password) {
+        error.textContent = 'Please enter both your username and password.';
+        return;
+      }
+      submitButton.disabled = true;
+      submitButton.querySelector('span').textContent = 'Signing in...';
+      try {
+        const response = await fetch(`${window.MGM_API_BASE}/login`, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ username, password, loginType })
+        });
+        const result = await response.json();
+        if (!result.success) throw new Error(result.message || 'Login failed');
+        sessionStorage.setItem('mgmUser', JSON.stringify(result.data));
+        if (document.getElementById('rememberMe').checked) {
+          localStorage.setItem('mgmRememberedUser', username);
+        } else {
+          localStorage.removeItem('mgmRememberedUser');
+        }
+        window.location.href = result.data.role === 'Admin' ? 'index.html' : 'customer.html';
+      } catch (err) {
+        error.textContent = err.message || 'Unable to connect to the authentication service.';
+      } finally {
+        submitButton.disabled = false;
+        submitButton.querySelector('span').textContent = 'Sign in';
+      }
+    });
+
+    document.getElementById('username').value = localStorage.getItem('mgmRememberedUser') || '';
+    const requestedRole = new URLSearchParams(window.location.search).get('role');
+    if (requestedRole === 'admin' || requestedRole === 'customer') {
+      document.querySelector(`.auth-role[data-role="${requestedRole}"]`).click();
+    }
+    fetch(`${window.MGM_API_BASE}/health`)
+      .then(response => response.json())
+      .then(result => {
+        if (!result.success || result.data.database !== 'connected') throw new Error('Database is not connected');
+        document.getElementById('apiStatus').lastChild.textContent = ' MongoDB connected';
+      })
+      .catch(() => {
+        const status = document.getElementById('apiStatus');
+        status.classList.add('offline');
+        status.lastChild.textContent = ' Login service unavailable';
+      });
+    fetch(`${window.MGM_API_BASE}/setup/status`)
+      .then(response => response.json())
+      .then(result => {
+        if (!result.success) throw new Error(result.message || 'Unable to check account setup');
+        if (result.data.needsAdminSetup) {
+          const prompt = document.getElementById('setupPrompt');
+          prompt.innerHTML = 'No administrator is set up yet. <a href="setup-admin.html">Create the first administrator</a>';
+          prompt.hidden = false;
+        }
+      })
+      .catch(() => {
+        const prompt = document.getElementById('setupPrompt');
+        prompt.textContent = 'Cannot reach the login service. Check that the API is running.';
+        prompt.hidden = false;
+      });
+  </script>
+</body>
+</html>

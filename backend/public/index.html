@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MGM ISP Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <script>
+    if (!sessionStorage.getItem('mgmUser')) {
+      window.location.replace('login.html');
+    } else {
+      const user = JSON.parse(sessionStorage.getItem('mgmUser'));
+      if (user.role === 'Customer') window.location.replace('customer.html');
+    }
+  </script>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <div class="brand-name">MGM ISP</div>
+          <div class="brand-sub">Management System</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section-title">MAIN</div>
+      <button class="nav-item active" data-page="dashboard"><span>▦</span> Dashboard</button>
+
+      <div class="sidebar-section-title">MANAGEMENT</div>
+      <button class="nav-item" data-page="customers"><span>♙</span> Customers</button>
+      <button class="nav-item" data-page="packages"><span>◈</span> Internet Packages</button>
+      <button class="nav-item" data-page="subscriptions"><span>↻</span> Subscriptions</button>
+      <button class="nav-item" data-page="installations"><span>⌂</span> Installations</button>
+      <button class="nav-item" data-page="network"><span>⌁</span> Network</button>
+      <button class="nav-item" data-page="routers"><span>⌁</span> Routers</button>
+      <button class="nav-item" data-page="monitoring"><span>◉</span> Service Monitoring</button>
+      <button class="nav-item" data-page="support"><span>◌</span> Call Center & Support</button>
+      <button class="nav-item" data-page="payments"><span>$</span> Payments</button>
+      <button class="nav-item" data-page="invoices"><span>▤</span> Invoices</button>
+      <button class="nav-item" data-page="staff"><span>♟</span> Staff Records</button>
+      <button class="nav-item" data-page="security"><span>⚿</span> Security & Access</button>
+      <button class="nav-item" data-page="promotions"><span>★</span> Promotions</button>
+      <button class="nav-item" data-page="reports"><span>▥</span> Reports</button>
+
+      <div class="sidebar-bottom">
+        <div class="user-mini">
+          <div class="avatar" id="sidebarAvatar">AD</div>
+          <div>
+            <strong id="sidebarUserName">Admin User</strong>
+            <small id="sidebarUserRole">Administrator</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu">☰</button>
+        <div class="breadcrumb"><span>MGM ISP</span><b>/</b><strong id="pageTitle">Dashboard</strong></div>
+        <div class="top-actions">
+          <button class="profile-btn" id="profileBtn"><span class="avatar small" id="profileAvatar">AD</span><span id="profileName">Admin</span>⌄</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <div id="page"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal" id="modal"></div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+  <script src="api-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
