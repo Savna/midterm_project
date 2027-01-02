@@ -21,3 +21,6 @@ Thumbs.db
 # Build output
 dist/
 build/
+
+# Local submission zip (rebuild with: python scripts/make_submission.py)
+submission/

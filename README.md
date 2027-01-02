@@ -183,3 +183,45 @@ npm install
 npm start
 ```
 Open http://localhost:3000 — health check at http://localhost:3000/api/health
+
+---
+
+## SA_II Midterm Deliverables — System Flow, Hosting & Submission
+
+ឯកសារសម្រាប់តម្រូវការមីដថឺម (តាមវីដេអូ `SA_II-Midterm-Part2.wmv` និង `SA_II-SystemFlow.wmv`)៖
+
+| តម្រូវការ | ស្ថានភាព | ឯកសារ |
+| ---------- | -------- | ------ |
+| System Flow Diagram (flowchart symbols + Login flow + module flow) | ✅ បង្កើតរួច | `docs/diagrams/MGM_ISP_Diagrams.drawio` (កែបានក្នុង app.diagrams.net), `docs/diagrams/*.png` |
+| Deployment / Project Architecture (GitHub/GitLab → Hosting → Go Live → DB) | ✅ Diagram រួច / ⏳ Hosting ត្រូវ deploy | `docs/diagrams/deployment-flow.png`, `render.yaml` |
+| ពន្យល់ diagram | ✅ | `docs/SYSTEM_FLOW.md` |
+| ត្រួតពិនិត្យតម្រូវការទាំងអស់ | ✅ | `docs/REQUIREMENTS_CHECKLIST.md` |
+| ព័ត៌មានដាក់ស្នើ (Git link, Hosting link, YouTube, Members) | ⏳ បំពេញឈ្មោះ/links | `docs/SUBMISSION_INFO.md` |
+| Script ថតវីដេអូ demo 1–2 នាទី | ✅ | `docs/VIDEO_DEMO_SCRIPT.md` |
+| Zip ដាក់ស្នើ `SV20_SA_II-MGM-ISP_MT.zip` | ⏳ បង្កើតដោយ | `python scripts/make_submission.py` → `submission/SV20_SA_II-MGM-ISP_MT.zip` |
+
+### របៀបបង្កើតរូបភាព Diagram ឡើងវិញ
+```powershell
+python docs/diagrams/generate_diagrams.py
+```
+បង្កើត `MGM_ISP_Diagrams.drawio`, `*.svg` និង `*.png` (ត្រូវការ Chrome ឬ Edge សម្រាប់ PNG)។
+
+### របៀប Deploy លើ Render (ដើម្បីបាន Hosting Link)
+1. បង្កើត MongoDB Atlas cluster (free M0) → database user → allow `0.0.0.0/0` → copy connection string។
+2. Render.com → **New → Blueprint** → ជ្រើស repo GitHub នេះ (`render.yaml` នឹងត្រូវបានរកឃើញ)។
+3. ដាក់ env var `MONGODB_URI` = Atlas connection string (មិនត្រូវដាក់ក្នុង git ទេ)។
+4. បន្ទាប់ពី deploy រួច ពិនិត្យ `https://<your-app>.onrender.com/api/health` ត្រូវបង្ហាញ `"database":"connected"` ហើយបើក `/setup-admin.html` ដើម្បីបង្កើត admin លើ cloud DB។
+5. យក link ដាក់ក្នុង `docs/SUBMISSION_INFO.md` ជួរ Hosting / Live URL។
+
+### របៀបបង្កើត Zip ដាក់ស្នើ
+1. បំពេញ `docs/SUBMISSION_INFO.md` (ឈ្មោះសមាជិក, Hosting link, YouTube link) — **កុំដាក់ password ឬ connection string**។
+2. Run៖
+```powershell
+python scripts/make_submission.py
+```
+លទ្ធផល៖ `submission/SV20_SA_II-MGM-ISP_MT.zip` (រាប់បញ្ចូល source code ទាំងអស់ លើកលែង `.git`, `node_modules`, `.env`, logs)។
+3. Push docs ទៅទាំងពីរ remote៖
+```powershell
+git add . && git commit -m "Add SA_II midterm system flow diagrams, docs and submission script"
+git push origin main && git push github main
+```
