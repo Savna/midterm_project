@@ -18,7 +18,7 @@ System Flow ដាច់ដោយឡែកសម្រាប់រាល់ menu
 
 លំហូរតាមឧទាហរណ៍របស់គ្រូ (Login → Show All Functions):
 
-1. **Start** — User (Admin / Staff / Customer) បើក MGM ISP System
+1. **Start** — User (Admin / Customer) បើក MGM ISP System
 2. **Login** → បញ្ចូល Username & Password
 3. **Valid User?** (Decision)
    - **No** → Display Error Message → Alert Message → End
@@ -47,7 +47,7 @@ Legend នៃនិមិត្តសញ្ញា flowchart ស្ថិតន�
 
 តាមឧទាហរណ៍ "Add Enrolment" របស់គ្រូ ប៉ុន្តែប្រើ module ពិតរបស់យើង (Add Customer):
 
-1. Admin/Staff → Dashboard → Customers → Click **+ Add Customer**
+1. Admin → Dashboard → Customers → Click **+ Add Customer**
 2. បញ្ចូលព័ត៌មាន Customer (Name, Phone, Email, Address, Type, Status) + Login (Username, Password)
 3. **Valid Input & Password ≥ 12?** → No: Display Validation Error → Alert Message → End
 4. **Username already exists?** → Yes: Display "Username Already Used" → End

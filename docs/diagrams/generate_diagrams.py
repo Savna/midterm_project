@@ -224,7 +224,7 @@ def build_diagram(spec):
 # =====================================================================
 def diagram_system_flow():
     nodes = [
-        Node("start", "terminator", 320, 20, 260, 54, "Start - User (Admin / Staff / Customer)", BLUE, fs=13),
+        Node("start", "terminator", 320, 20, 260, 54, "Start - User (Admin / Customer)", BLUE, fs=13),
         Node("sysopen", "process", 320, 104, 260, 50, "Open MGM ISP System"),
         Node("login", "process", 320, 184, 260, 50, "Login"),
         Node("input", "io", 300, 264, 300, 56, "Input Username & Password"),
@@ -292,7 +292,7 @@ def diagram_system_flow():
 # =====================================================================
 def diagram_add_customer():
     nodes = [
-        Node("start", "terminator", 310, 20, 260, 52, "Start - Admin / Staff", BLUE),
+        Node("start", "terminator", 310, 20, 260, 52, "Start - Admin", BLUE),
         Node("dash", "process", 310, 100, 260, 50, "Open Dashboard  >  Customers"),
         Node("add", "process", 310, 178, 260, 50, "Click '+ Add Customer'"),
         Node("input", "io", 280, 256, 320, 66,
@@ -540,12 +540,12 @@ def module_specs():
     flows = []
 
     flows.append(("module-dashboard", "4. Dashboard", "MGM ISP - Dashboard System Flow", [
-        ("terminator", "Start - Logged-in User (Admin / Staff / Customer)"),
+        ("terminator", "Start - Logged-in User (Admin / Customer)"),
         ("process", "Open Dashboard (default page after login)"),
         ("process", "Call API: GET /api/dashboard\n(with Bearer token)"),
         ("decision", "Session valid?", [("process", "Display 'Session expired'\n-> redirect to Login", {"color": "red"}),
                                         ("terminator", "End")], {"no_label": "No"}),
-        ("process", "Aggregate data by role:\nAdmin/Staff -> all data\nCustomer -> own records only"),
+        ("process", "Aggregate data by role:\nAdmin -> all data\nCustomer -> own records only"),
         ("db", DB + "\ncustomers, subscriptions, payments,\nnetworks, complaints, invoices", "Read"),
         ("io", "Display stat cards: Total Customers, Active\nSubscriptions, Paid This Month, Online Networks"),
         ("io", "Display Monthly Revenue chart, Invoice progress\nbar and Recent Customers table"),
@@ -553,7 +553,7 @@ def module_specs():
     ]))
 
     flows.append(("module-packages", "5. Internet Packages", "MGM ISP - Internet Packages System Flow", [
-        ("terminator", "Start - Admin / Staff"),
+        ("terminator", "Start - Admin"),
         ("process", "Open 'Internet Packages' from sidebar"),
         ("process", "Call API: GET /api/packages"),
         ("io", "Display package list\n(Code, Name, Type, Speed, Price, Duration, Status)"),
@@ -568,7 +568,7 @@ def module_specs():
     ]))
 
     flows.append(("module-subscriptions", "6. Subscriptions", "MGM ISP - Subscriptions System Flow", [
-        ("terminator", "Start - Admin / Staff"),
+        ("terminator", "Start - Admin"),
         ("process", "Open 'Subscriptions' from sidebar"),
         ("process", "Call API: GET /api/subscriptions"),
         ("io", "Display subscriptions with Customer name\n& Package name\n(Code, Start Date, End Date, Status)"),
@@ -583,7 +583,7 @@ def module_specs():
     ]))
 
     flows.append(("module-installations", "7. Installations", "MGM ISP - Installations System Flow", [
-        ("terminator", "Start - Admin / Staff"),
+        ("terminator", "Start - Admin"),
         ("process", "Open 'Installations' from sidebar"),
         ("process", "Call API: GET /api/installations"),
         ("io", "Display installation schedule\n(Code, Customer, Date, Address, Technician, Status)"),
@@ -598,7 +598,7 @@ def module_specs():
     ]))
 
     flows.append(("module-network", "8. Network", "MGM ISP - Network System Flow", [
-        ("terminator", "Start - Admin / Staff"),
+        ("terminator", "Start - Admin"),
         ("process", "Open 'Network' from sidebar"),
         ("process", "Call API: GET /api/networks"),
         ("io", "Display network list\n(Code, Network Name, Type, Location, Status)"),
@@ -613,7 +613,7 @@ def module_specs():
     ]))
 
     flows.append(("module-routers", "9. Routers", "MGM ISP - Routers System Flow", [
-        ("terminator", "Start - Admin / Staff"),
+        ("terminator", "Start - Admin"),
         ("process", "Open 'Routers' from sidebar"),
         ("process", "Call API: GET /api/routers"),
         ("io", "Display routers with Network name\n(Code, Router Name, Model, IP Address, Status)"),
@@ -628,7 +628,7 @@ def module_specs():
     ]))
 
     flows.append(("module-monitoring", "10. Service Monitoring", "MGM ISP - Service Monitoring System Flow", [
-        ("terminator", "Start - Admin / Staff"),
+        ("terminator", "Start - Admin"),
         ("process", "Open 'Service Monitoring' from sidebar"),
         ("process", "Call API: GET /api/monitoring"),
         ("io", "Display monitoring history\n(Date/Time, Network, Download, Upload, Latency, Packet Loss)"),
@@ -646,7 +646,7 @@ def module_specs():
     ]))
 
     flows.append(("module-support", "11. Call Center & Support", "MGM ISP - Call Center & Support System Flow", [
-        ("terminator", "Start - Admin / Staff / Customer"),
+        ("terminator", "Start - Admin / Customer"),
         ("process", "Open 'Call Center & Support' from sidebar"),
         ("process", "Call API: GET /api/complaints\n(Customer sees own cases only)"),
         ("io", "Display support cases\n(Code, Customer, Type, Date, Description, Status, Staff)"),
@@ -665,7 +665,7 @@ def module_specs():
     ]))
 
     flows.append(("module-payments", "12. Payments", "MGM ISP - Payments System Flow", [
-        ("terminator", "Start - Admin / Staff"),
+        ("terminator", "Start - Admin"),
         ("process", "Open 'Payments' from sidebar"),
         ("process", "Call API: GET /api/payments"),
         ("io", "Display payments\n(Code, Customer, Subscription, Date, Amount, Method, Status)"),
@@ -683,7 +683,7 @@ def module_specs():
     ]))
 
     flows.append(("module-invoices", "13. Invoices", "MGM ISP - Invoices System Flow", [
-        ("terminator", "Start - Admin / Staff"),
+        ("terminator", "Start - Admin"),
         ("process", "Open 'Invoices' from sidebar"),
         ("process", "Call API: GET /api/invoices"),
         ("io", "Display invoices\n(Invoice No., Customer, Date, Due Date, Total, Status)"),
@@ -732,7 +732,7 @@ def module_specs():
     ]))
 
     flows.append(("module-promotions", "16. Promotions", "MGM ISP - Promotions System Flow", [
-        ("terminator", "Start - Admin / Staff"),
+        ("terminator", "Start - Admin"),
         ("process", "Open 'Promotions' from sidebar"),
         ("process", "Call API: GET /api/promotions"),
         ("io", "Display promotions\n(Code, Name, Type, Value, Start Date, End Date, Status)"),

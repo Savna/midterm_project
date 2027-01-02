@@ -31,7 +31,7 @@
 
 រាល់ module ប្រើលំនាំដូចគ្នា (ស្របតាមបែបគ្រូក្នុងវីដេអូ `SA_II-SystemFlow.wmv`)៖
 
-1. **Start** — Admin / Staff (ឬ Customer សម្រាប់ Dashboard និង Support)
+1. **Start** — Admin (ឬ Customer សម្រាប់ Dashboard និង Support)
 2. បើក menu ពី sidebar → **Call API: `GET /api/...`** (ជាមួយ Bearer token)
 3. **Display list** (Input/Output parallelogram) ជាមួយទិន្នន័យពី MongoDB (join ឈ្មោះ Customer / Package / Network តាម link)
 4. ចុច **+ Add** → បញ្ចូលព័ត៌មាន (Input/Output)
@@ -47,11 +47,11 @@
 - **Invoices** — Status = Paid? → Yes: បង្កើន Invoices Paid progress លើ Dashboard
 - **Security & Access** — ពិនិត្យ role rules (Customer ត្រូវ link customer · Admin មិនមាន customer link) → hash password ដោយ scrypt → save
 - **Reports** — Records found? → Yes: បង្ហាញ summary · No: បង្ហាញ "No data"
-- **Dashboard** — Session valid? → No: redirect Login · Yes: aggregate តាម role (Admin/Staff ឃើញទាំងអស់ · Customer ឃើញតែរបស់ខ្លួន)
+- **Dashboard** — Session valid? → No: redirect Login · Yes: aggregate តាម role (Admin ឃើញទាំងអស់ · Customer ឃើញតែរបស់ខ្លួន)
 
 ## Roles និង API (យោងពី `backend/server.js`)
 
-- **Admin** — ចូលបានគ្រប់ resource (CRUD ទាំងអស់)
-- **Staff** — អានបានគ្រប់ resource ហើយបង្កើត/កែបានតាម resource លើកលែង users (មានតែ Admin)
-- **Customer** — ឃើញតែ `dashboard`, `customers` (ខ្លួនឯង), `packages`, `subscriptions`, `payments`, `invoices`, `complaints` (បង្កើត/កែបានតែ complaint របស់ខ្លួន)
+- **Admin** — សិទ្ធិពេញលេញលើគ្រប់ resource (read / create / update / delete) រួមទាំង `users` (បង្កើត / កែ / លុប account, reset password, ប្តូរ status)
+- **Customer** — ចូលបានតែ customer portal (`customer.html`): ឃើញ dashboard របស់ខ្លួន, profile (កែបាន), subscriptions, payments, invoices, complaints របស់ខ្លួន និងបង្កើត complaint ថ្មីបាន
+- ⚠️ មិនមាន role **Staff / Accountant / Technician** ក្នុង app នេះទេ (មានតែ Admin និង Customer — `POST /api/users` ទាក់ទាញតែ ២ role នេះ)។ "Staff Records" គ្រាន់តែជា module ទិន្នន័យបុគ្គលិក មិនមែន login account ទេ។ ឈ្មោះ role ផ្សេងទៀតមានតែក្នុង `database/schema.sql` (MySQL ចាស់ មិនប្រើទៀត)។
 - រាល់ API (លើកលែង `/api/login`, `/api/health`, `/api/setup/*`) ត្រូវការ `Authorization: Bearer <token>`

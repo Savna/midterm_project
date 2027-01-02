@@ -59,18 +59,18 @@ In MongoDB Atlas, allow network access from Vercel (or use an appropriately rest
 
 ## Accounts
 
-Existing accounts in MongoDB are preserved. On an empty database, create the first administrator from the login page; then add staff accounts under **Security & Access**. Existing plain-text passwords are securely hashed after the account next signs in.
+Existing accounts in MongoDB are preserved. On an empty database, create the first administrator from the login page; then add user accounts under **Security & Access** (only two roles exist: **Admin** and **Customer**). Existing plain-text passwords are securely hashed after the account next signs in.
 
-## Staff permissions
+## Roles & permissions
 
 Permissions are enforced in both the interface and the API. A successful login issues an eight-hour session token; management API requests require that token.
 
 | Role | Features and actions |
 | --- | --- |
-| Administrator | Full access to all modules and create, read, update, and delete actions |
-| Accountant | View dashboard, customers, packages, subscriptions, payments, invoices, promotions, and reports. Add/edit customers, payments, and invoices; cannot delete records |
-| Technician | View dashboard, customers, subscriptions, networks, and monitoring. Add customers and add/edit installations and support cases; cannot edit/delete customer records or access finance features |
-| Other staff roles | View dashboard and customers; add customers but cannot edit or delete records |
+| Admin | Full access to all modules — create, read, update and delete on every resource (customers, packages, subscriptions, installations, networks, routers, monitoring, complaints, payments, invoices, staff records, promotions, reports, users), plus Security & Access (create/edit/delete user accounts, reset password, set status Active/Inactive). When the Admin adds a Customer with a login username and password (12–128 characters), the linked Customer account is created automatically. |
+| Customer | Customer portal (`customer.html`) only: view own dashboard, own profile (can edit), own subscriptions, payments and invoices; create and view own support requests (complaints). No access to admin pages. |
+
+> Note: `database/schema.sql` (old MySQL schema, not used by the MongoDB app) lists Accountant / Technician / Staff roles. The running Node.js app only supports **Admin** and **Customer** (`POST /api/users` rejects any other role). "Staff Records" is only a data module — it does not create login accounts.
 
 ## API
 
