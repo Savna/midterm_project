@@ -33,7 +33,7 @@ MGM ISP Management System is a web-based Internet Service Provider management sy
 - **Backend**: Node.js + Express REST API (`backend/server.js`)
 - **Database**: MongoDB (NoSQL, database `mgm_isp`)
 - **Modules**: Dashboard & Reports, Customers, Packages, Subscriptions, Installations & Network, Routers, Monitoring, Support / Complaints, Payments & Invoices, Staff & Security, Promotions
-- **System Flow**: see `docs/diagrams/MGM_ISP_Diagrams.drawio` and `docs/SYSTEM_FLOW.md`
+- **System Flow**: see `docs/diagrams/` (PNG) and `docs/SYSTEM_FLOW.md` / `docs/MODULE_FLOWS.md`
 
 ## How to run locally
 

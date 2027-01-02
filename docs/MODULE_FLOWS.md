@@ -2,13 +2,11 @@
 
 បង្កើតតាម menu ពិតរបស់ MGM ISP (`backend/public/index.html`) និង fields/API ពិតក្នុង `backend/public/app.js`, `backend/server.js`, `backend/db.js`។
 
-- Editable ទាំងអស់នៅក្នុង file តែមួយ៖ [`MGM_ISP_Diagrams.drawio`](diagrams/MGM_ISP_Diagrams.drawio) (page 4–17, បើកនៅ https://app.diagrams.net)
-- រូបភាព PNG/SVG៖ `docs/diagrams/modules/*.png` / `*.svg`
-- បង្កើតឡើងវិញ៖ `python docs/diagrams/generate_diagrams.py`
+- រូបភាព PNG៖ `docs/diagrams/modules/*.png` (14 ម៉ូឌុល) និងរូបសំខាន់ៗនៅ `docs/diagrams/*.png`
 
 ## តារាងសង្ខេប
 
-| # | Sidebar menu | Page ក្នុង drawio | API | Collection | រូបភាព |
+| # | Sidebar menu | លេខរៀងរូប | API | Collection | រូបភាព |
 | - | ------------ | ----------------- | --- | ---------- | ------ |
 | 4 | Dashboard | 4. Dashboard | `GET /api/dashboard` | aggregate: customers, subscriptions, payments, networks, complaints, invoices | [module-dashboard.png](diagrams/modules/module-dashboard.png) |
 | 5 | Internet Packages | 5. Internet Packages | `GET/POST/PUT/DELETE /api/packages` | `packages` | [module-packages.png](diagrams/modules/module-packages.png) |

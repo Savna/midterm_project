@@ -192,7 +192,7 @@ Open http://localhost:3000 — health check at http://localhost:3000/api/health
 
 | តម្រូវការ | ស្ថានភាព | ឯកសារ |
 | ---------- | -------- | ------ |
-| System Flow Diagram (flowchart symbols + Login flow + module flow) | ✅ បង្កើតរួច ១៧ page | `docs/diagrams/MGM_ISP_Diagrams.drawio` (កែបានក្នុង app.diagrams.net), `docs/diagrams/*.png`, `docs/diagrams/modules/*.png` |
+| System Flow Diagram (flowchart symbols + Login flow + module flow) | ✅ បង្កើតរួច ១៧ រូប (PNG) | `docs/diagrams/*.png` (3 សំខាន់) និង `docs/diagrams/modules/*.png` (14 ម៉ូឌុល) |
 | System Flow ម៉ូឌុលនីមួយៗ (14 ម៉ូឌុលតាម sidebar) | ✅ បង្កើតរួច | `docs/MODULE_FLOWS.md`, `docs/diagrams/modules/` |
 | Deployment / Project Architecture (GitHub/GitLab → Hosting → Go Live → DB) | ✅ Diagram រួច / ⏳ Hosting ត្រូវ deploy | `docs/diagrams/deployment-flow.png`, `render.yaml` |
 | ពន្យល់ diagram | ✅ | `docs/SYSTEM_FLOW.md` |
@@ -200,12 +200,6 @@ Open http://localhost:3000 — health check at http://localhost:3000/api/health
 | ព័ត៌មានដាក់ស្នើ (Git link, Hosting link, YouTube, Members) | ⏳ បំពេញឈ្មោះ/links | `docs/SUBMISSION_INFO.md` |
 | Script ថតវីដេអូ demo 1–2 នាទី | ✅ | `docs/VIDEO_DEMO_SCRIPT.md` |
 | Zip ដាក់ស្នើ `SV20_SA_II-MGM-ISP_MT.zip` | ⏳ បង្កើតដោយ | `python scripts/make_submission.py` → `submission/SV20_SA_II-MGM-ISP_MT.zip` |
-
-### របៀបបង្កើតរូបភាព Diagram ឡើងវិញ
-```powershell
-python docs/diagrams/generate_diagrams.py
-```
-បង្កើត `MGM_ISP_Diagrams.drawio`, `*.svg` និង `*.png` (ត្រូវការ Chrome ឬ Edge សម្រាប់ PNG)។
 
 ### របៀប Deploy លើ Render (ដើម្បីបាន Hosting Link)
 1. បង្កើត MongoDB Atlas cluster (free M0) → database user → allow `0.0.0.0/0` → copy connection string។

@@ -1,10 +1,9 @@
-# MGM ISP — System Flow Diagrams
+﻿# MGM ISP — System Flow Diagrams
 
 ឯកសារនេះពន្យល់អំពី Diagram ទាំង ៣ ដែលបង្កើតតាមទម្រង់ដែលគ្រូបង្រៀនក្នុងវីដេអូ `SA_II-Midterm-Part2.wmv` និង `SA_II-SystemFlow.wmv`។
 
-- File កែបាន (editable): [`MGM_ISP_Diagrams.drawio`](diagrams/MGM_ISP_Diagrams.drawio) — បើកនៅ https://app.diagrams.net (File → Open from → Device) មាន **17 page**: page 1–3 ជា System Flow, Customers, Deployment ហើយ page 4–17 ជា System Flow ម៉ូឌុលនីមួយៗ (មើល [MODULE_FLOWS.md](MODULE_FLOWS.md))។
-- File រូបភាព: `docs/diagrams/*.png` (3 សំខាន់) និង `docs/diagrams/modules/*.png` (14 ម៉ូឌុល)
-- បង្កើតឡើងវិញ: `python docs/diagrams/generate_diagrams.py` (ត្រូវការ Python + Chrome/Edge សម្រាប់ export PNG)
+- រូបភាព (PNG ទាំងអស់): `docs/diagrams/*.png` (3 សំខាន់) និង `docs/diagrams/modules/*.png` (14 ម៉ូឌុល)
+- សរុប **17 រូប**៖ រូបទី ១–៣ ជា System Flow, Customers, Deployment ហើយរូបទី 4–17 ជា System Flow ម៉ូឌុលនីមួយៗ (មើល [MODULE_FLOWS.md](MODULE_FLOWS.md))។
 
 ## Module Flows (14 ម៉ូឌុល)
 
@@ -12,7 +11,7 @@ System Flow ដាច់ដោយឡែកសម្រាប់រាល់ menu
 
 ---
 
-## Page 1 — System Flow (Login & Main Functions)
+## Diagram 1 — System Flow (Login & Main Functions)
 
 ![System Flow](diagrams/system-flow.png)
 
@@ -41,7 +40,7 @@ Legend នៃនិមិត្តសញ្ញា flowchart ស្ថិតន�
 | Double-side rectangle | Predefined Process | Module / function |
 | Arrow | Flow Line | ទិសដៅនៃលំហូរ |
 
-## Page 2 — Add Customer Flow (detailed module example)
+## Diagram 2 — Add Customer Flow (detailed module example)
 
 ![Add Customer Flow](diagrams/add-customer-flow.png)
 
@@ -55,7 +54,7 @@ Legend នៃនិមិត្តសញ្ញា flowchart ស្ថិតន�
 6. Create Login Account (password → scrypt hash) → Insert into `users` collection (role = Customer)
 7. Display "Customer Added" → End
 
-## Page 3 — Deployment & Project Architecture
+## Diagram 3 — Deployment & Project Architecture
 
 ![Deployment Flow](diagrams/deployment-flow.png)
 

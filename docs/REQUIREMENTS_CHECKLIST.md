@@ -23,10 +23,10 @@ For MGM ISP the zip name is therefore **`SV20_SA_II-MGM-ISP_MT.zip`**.
 
 | # | Requirement (from video) | Status | Where in this project |
 | - | ------------------------ | ------ | --------------------- |
-| 1 | **System Flow diagram** drawn with standard flowchart symbols (start/end, process, decision, input/output, database, predefined process, flow line) | ✅ Done — **17 pages** | `docs/diagrams/MGM_ISP_Diagrams.drawio` (page 1 = Login flow, page 2 = Customer flow, page 3 = Deployment, **pages 4–17 = one System Flow per sidebar module**), PNGs in `docs/diagrams/` and `docs/diagrams/modules/` |
-| 2 | **Login flow**: User → Login → Input Username & Password → Valid User? → No: Display Error → Alert → End; Yes: Show All Functions | ✅ Done | Page 1 of `MGM_ISP_Diagrams.drawio` / `system-flow.png` |
-| 3 | **Function flow example** (teacher used Add Enrolment; we use Add Customer with validation, duplicate check, save to DB) | ✅ Done | Page 2 `add-customer-flow.png` |
-| 4 | **System architecture / deployment flow**: Members → Frontend → Project Completed → Source Code Project (GitHub/GitLab) → Render/Vercel/AWS (Hosting) → Go Live to Production → SQL/NoSQL DB | ✅ Diagram done / ⏳ hosting not deployed yet | Page 3 `deployment-flow.png`; `render.yaml` is ready for Render deployment |
+| 1 | **System Flow diagram** drawn with standard flowchart symbols (start/end, process, decision, input/output, database, predefined process, flow line) | ✅ Done — **17 រូប (PNG)** | `docs/diagrams/` — `system-flow.png` (Login flow), `add-customer-flow.png` (Customers flow), `deployment-flow.png` (Deployment), និង `docs/diagrams/modules/*.png` (System Flow ម៉ូឌុលនីមួយៗ 14 រូប) |
+| 2 | **Login flow**: User → Login → Input Username & Password → Valid User? → No: Display Error → Alert → End; Yes: Show All Functions | ✅ Done | `docs/diagrams/system-flow.png` |
+| 3 | **Function flow example** (teacher used Add Enrolment; we use Add Customer with validation, duplicate check, save to DB) | ✅ Done | `docs/diagrams/add-customer-flow.png` |
+| 4 | **System architecture / deployment flow**: Members → Frontend → Project Completed → Source Code Project (GitHub/GitLab) → Render/Vercel/AWS (Hosting) → Go Live to Production → SQL/NoSQL DB | ✅ Diagram done / ⏳ hosting not deployed yet | `docs/diagrams/deployment-flow.png`; `render.yaml` is ready for Render deployment |
 | 5 | **Source code hosted on Git server** (GitHub and/or GitLab) | ✅ Done | GitLab: https://gitlab.com/n-group140653/n-project · GitHub: https://github.com/Savna/midterm_project |
 | 6 | **Database (SQL / NoSQL)** | ✅ Local / ⏳ cloud | MongoDB `mgm_isp` on `127.0.0.1:27017` works locally; for hosting, create a free **MongoDB Atlas** cluster and set `MONGODB_URI` |
 | 7 | **Modules / functions** (teacher's example: Manage Employee, Attendance, Leave, Overtime, Payroll) | ✅ Done — **System Flow ដាច់ដោយឡែក 14 ទៀត** | MGM ISP has 14 sidebar pages: Dashboard, Customers, Internet Packages, Subscriptions, Installations, Network, Routers, Service Monitoring, Call Center & Support, Payments, Invoices, Staff Records, Security & Access, Promotions, Reports. Flow ម៉ូឌុលនីមួយៗ៖ `docs/MODULE_FLOWS.md`, `docs/diagrams/modules/*.png` |
@@ -49,13 +49,11 @@ docs/
   MODULE_FLOWS.md                <- one system flow per sidebar module (14 flows) with API/collection mapping
   SUBMISSION_INFO.md             <- fill in member names, hosting link, video link
   VIDEO_DEMO_SCRIPT.md           <- 1–2 minute demo video script (Khmer)
-  diagrams/
-    generate_diagrams.py         <- regenerates .drawio + .svg + .png (17 pages)
-    MGM_ISP_Diagrams.drawio      <- open at https://app.diagrams.net (17 pages, editable)
-    system-flow.png / .svg       <- Login & main functions flow
-    add-customer-flow.png / .svg <- Detailed Customers module example
-    deployment-flow.png / .svg   <- Git → Hosting → Go Live architecture
-    modules/                     <- 14 module flows PNG + SVG:
+  diagrams/                      <- PNG ទាំងអស់ (17 រូប)
+    system-flow.png              <- Login & main functions flow
+    add-customer-flow.png        <- Detailed Customers module example
+    deployment-flow.png          <- Git → Hosting → Go Live architecture
+    modules/                     <- 14 module flows (PNG):
       module-dashboard, module-packages, module-subscriptions, module-installations,
       module-network, module-routers, module-monitoring, module-support,
       module-payments, module-invoices, module-staff, module-security,
