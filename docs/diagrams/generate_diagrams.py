@@ -392,6 +392,376 @@ def diagram_deployment():
                           "nodes": nodes, "edges": edges})
 
 
+# =====================================================================
+# Module System Flows (one page per sidebar menu)
+# =====================================================================
+def _auto_h(shape, text, w=340):
+    lines = text.split("\n")
+    if shape == "terminator":
+        return 50
+    if shape == "decision":
+        return 104 if len(lines) <= 2 else 122
+    if shape == "io":
+        return max(58, 28 + len(lines) * 19)
+    if shape == "database":
+        return 130
+    return max(52, 26 + len(lines) * 19)  # process / predefined
+
+
+_STEP_COLORS = {
+    "green": GREEN, "red": RED, "yellow": YELLOW, "purple": PURPLE, "grey": GREY,
+}
+
+
+def build_module_diagram(diagram_id, page_name, title, steps, W=1060):
+    """Build a vertical CRUD/business flow for one sidebar module.
+
+    Step tuples:
+      ("terminator"|"process"|"io"|"predefined"|"decision", text [, opts | no_steps])
+      ("db", text [, edge_label])  -> attaches a MongoDB cylinder to the previous node
+    Decision default branch (No): [Display Error Message -> End]; pass a list as 3rd
+    element to customize, e.g. ("decision", "Status = Paid?", [("process", "...", {"color":
+    "yellow"}), ("terminator", "End")]).
+    """
+    nodes, edges = [], []
+    main_x, main_w = 310, 380
+    left_x, left_w = 30, 230
+    db_x, db_w = 800, 230
+    seq = [0]
+
+    def nid(prefix):
+        seq[0] += 1
+        return f"{prefix}{seq[0]}"
+
+    def connect(a, b, label=None, a_side="bottom", b_side="top", label_pos=None):
+        ed = {"from": a.id, "from_side": a_side, "to": b.id, "to_side": b_side}
+        if label:
+            ed["label"] = label
+        if label_pos:
+            ed["label_pos"] = label_pos
+        edges.append(ed)
+
+    def add_chain(chain, decision, opts):
+        """Left-hand No branch of a decision."""
+        built = []
+        total_h = 0
+        for idx, st in enumerate(chain):
+            shape, text = st[0], st[1]
+            o = st[2] if len(st) > 2 and isinstance(st[2], dict) else {}
+            w = left_w if shape != "terminator" else 200
+            x = left_x if shape != "terminator" else left_x + (left_w - 200) // 2
+            h = _auto_h(shape, text, w)
+            built.append((shape, text, o, x, w, h))
+            total_h += h + (22 if idx else 0)
+        by = decision.y + decision.h / 2 - total_h / 2
+        by = max(16, by)
+        made = []
+        for idx, (shape, text, o, x, w, h) in enumerate(built):
+            color = _STEP_COLORS.get(o.get("color", ""), RED if shape == "process" else BLUE)
+            if shape == "terminator":
+                color = BLUE
+            node = Node(nid("n"), shape, x, by, w, h, text, color,
+                        fs=o.get("fs", 12.5 if shape == "process" else 13))
+            nodes.append(node)
+            made.append(node)
+            if idx == 0:
+                connect(decision, node, opts.get("no_label", "No"), "left", "right")
+            else:
+                connect(made[idx - 1], node)
+            by += h + (22 if not (shape == "decision") else 26)
+        return made
+
+    y = 20
+    prev = None
+    max_bottom = 0
+    for st in steps:
+        shape = st[0]
+        if shape == "db":
+            text = st[1]
+            label = st[2] if len(st) > 2 else "Insert / Update"
+            db_node = Node(nid("db"), "database", db_x, max(16, prev.y + prev.h / 2 - 65),
+                           db_w, 130, text, PURPLE, fs=12.5)
+            nodes.append(db_node)
+            mx = (prev.x + prev.w + db_node.x) / 2
+            my = db_node.y + db_node.h / 2
+            connect(prev, db_node, label, "right", "left", label_pos=(mx, my - 14))
+            max_bottom = max(max_bottom, db_node.y + db_node.h)
+            continue
+
+        text = st[1]
+        no_steps = None
+        opts = {}
+        if shape == "decision":
+            if len(st) > 2 and isinstance(st[2], list):
+                no_steps = st[2]
+            if len(st) > 2 and isinstance(st[2], dict):
+                opts = st[2]
+            if len(st) > 3 and isinstance(st[3], dict):
+                opts = st[3]
+        elif len(st) > 2 and isinstance(st[2], dict):
+            opts = st[2]
+
+        if shape == "terminator":
+            w, h = 300, 50
+            x = main_x + (main_w - w) // 2
+            color = BLUE
+        elif shape == "decision":
+            w, h = 300, _auto_h("decision", text)
+            x = main_x + (main_w - w) // 2
+            color = YELLOW
+        else:
+            w, h = main_w, _auto_h(shape, text, main_w)
+            x = main_x
+            color = _STEP_COLORS.get(opts.get("color", ""),
+                                     PURPLE if shape == "predefined" else BLUE)
+
+        node = Node(nid("n"), shape, x, y, w, h, text, color, fs=opts.get("fs", 13.5))
+        nodes.append(node)
+        if prev is not None:
+            connect(prev, node, opts.get("in_label", "Yes" if prev.shape == "decision" else None))
+        if shape == "decision":
+            if no_steps is None:
+                no_steps = [("process", "Display Error Message", {"color": "red"}),
+                            ("terminator", "End")]
+            add_chain(no_steps, node, opts)
+        max_bottom = max(max_bottom, node.y + node.h)
+        prev = node
+        y = node.y + node.h + (40 if shape == "decision" else 28)
+
+    return build_diagram({
+        "id": diagram_id, "name": page_name, "title": title,
+        "w": W, "h": int(max_bottom + 36), "subdir": "modules",
+        "nodes": nodes, "edges": edges,
+    })
+
+
+def module_specs():
+    DB = "MongoDB (NoSQL)\nDatabase: mgm_isp"
+    flows = []
+
+    flows.append(("module-dashboard", "4. Dashboard", "MGM ISP - Dashboard System Flow", [
+        ("terminator", "Start - Logged-in User (Admin / Staff / Customer)"),
+        ("process", "Open Dashboard (default page after login)"),
+        ("process", "Call API: GET /api/dashboard\n(with Bearer token)"),
+        ("decision", "Session valid?", [("process", "Display 'Session expired'\n-> redirect to Login", {"color": "red"}),
+                                        ("terminator", "End")], {"no_label": "No"}),
+        ("process", "Aggregate data by role:\nAdmin/Staff -> all data\nCustomer -> own records only"),
+        ("db", DB + "\ncustomers, subscriptions, payments,\nnetworks, complaints, invoices", "Read"),
+        ("io", "Display stat cards: Total Customers, Active\nSubscriptions, Paid This Month, Online Networks"),
+        ("io", "Display Monthly Revenue chart, Invoice progress\nbar and Recent Customers table"),
+        ("terminator", "End"),
+    ]))
+
+    flows.append(("module-packages", "5. Internet Packages", "MGM ISP - Internet Packages System Flow", [
+        ("terminator", "Start - Admin / Staff"),
+        ("process", "Open 'Internet Packages' from sidebar"),
+        ("process", "Call API: GET /api/packages"),
+        ("io", "Display package list\n(Code, Name, Type, Speed, Price, Duration, Status)"),
+        ("process", "Click '+ Add Package' (or Edit existing package)"),
+        ("io", "Input: Code, Package Name, Type, Speed, Price,\nDuration, Status (Active / Inactive)"),
+        ("decision", "Valid Input?"),
+        ("process", "Call API: POST /api/packages"),
+        ("process", "Generate record ID & save package"),
+        ("db", DB + "\npackages collection"),
+        ("process", "Refresh package list & show\n'Package saved successfully'", {"color": "green"}),
+        ("terminator", "End"),
+    ]))
+
+    flows.append(("module-subscriptions", "6. Subscriptions", "MGM ISP - Subscriptions System Flow", [
+        ("terminator", "Start - Admin / Staff"),
+        ("process", "Open 'Subscriptions' from sidebar"),
+        ("process", "Call API: GET /api/subscriptions"),
+        ("io", "Display subscriptions with Customer name\n& Package name\n(Code, Start Date, End Date, Status)"),
+        ("process", "Click '+ Add Subscription' (or edit for renewal)"),
+        ("io", "Select Customer, select Package,\ninput Start Date, End Date, Status"),
+        ("decision", "Valid Input?"),
+        ("process", "Call API: POST /api/subscriptions\n(save customer_id, package_id)"),
+        ("db", DB + "\nsubscriptions collection"),
+        ("process", "Refresh list & show Success message", {"color": "green"}),
+        ("process", "Status = Active -> counted as\n'Active Subscriptions' on Dashboard"),
+        ("terminator", "End"),
+    ]))
+
+    flows.append(("module-installations", "7. Installations", "MGM ISP - Installations System Flow", [
+        ("terminator", "Start - Admin / Staff"),
+        ("process", "Open 'Installations' from sidebar"),
+        ("process", "Call API: GET /api/installations"),
+        ("io", "Display installation schedule\n(Code, Customer, Date, Address, Technician, Status)"),
+        ("process", "Click '+ Add Installation'"),
+        ("io", "Select Customer, input Date, Address,\nTechnician name, Status"),
+        ("decision", "Valid Input?"),
+        ("process", "Call API: POST /api/installations"),
+        ("process", "Save installation record\n(link customer_id -> Customer name)"),
+        ("db", DB + "\ninstallations collection"),
+        ("process", "Technician installs service\n& staff updates Status (Done)", {"color": "green"}),
+        ("terminator", "End"),
+    ]))
+
+    flows.append(("module-network", "8. Network", "MGM ISP - Network System Flow", [
+        ("terminator", "Start - Admin / Staff"),
+        ("process", "Open 'Network' from sidebar"),
+        ("process", "Call API: GET /api/networks"),
+        ("io", "Display network list\n(Code, Network Name, Type, Location, Status)"),
+        ("process", "Click '+ Add Network' (or Edit / Delete)"),
+        ("io", "Input: Code, Network Name, Type, Location,\nStatus (Online / Offline)"),
+        ("decision", "Valid Input?"),
+        ("process", "Call API: POST /api/networks"),
+        ("process", "Save network record"),
+        ("db", DB + "\nnetworks collection"),
+        ("process", "If Status = Online -> 'Online Networks'\ncounter on Dashboard uses this record", {"color": "green"}),
+        ("terminator", "End"),
+    ]))
+
+    flows.append(("module-routers", "9. Routers", "MGM ISP - Routers System Flow", [
+        ("terminator", "Start - Admin / Staff"),
+        ("process", "Open 'Routers' from sidebar"),
+        ("process", "Call API: GET /api/routers"),
+        ("io", "Display routers with Network name\n(Code, Router Name, Model, IP Address, Status)"),
+        ("process", "Click '+ Add Router'"),
+        ("io", "Input Code, Router Name, Model, IP Address,\nselect Network, Status"),
+        ("decision", "Valid Input?"),
+        ("process", "Call API: POST /api/routers"),
+        ("process", "Save router record linked to network_id"),
+        ("db", DB + "\nrouters collection\n(link -> networks)"),
+        ("process", "Refresh list & show Success message", {"color": "green"}),
+        ("terminator", "End"),
+    ]))
+
+    flows.append(("module-monitoring", "10. Service Monitoring", "MGM ISP - Service Monitoring System Flow", [
+        ("terminator", "Start - Admin / Staff"),
+        ("process", "Open 'Service Monitoring' from sidebar"),
+        ("process", "Call API: GET /api/monitoring"),
+        ("io", "Display monitoring history\n(Date/Time, Network, Download, Upload, Latency, Packet Loss)"),
+        ("process", "Click '+ Add Monitoring Record'"),
+        ("io", "Select Network, input Date/Time, Download,\nUpload, Connection Status, Latency, Packet Loss"),
+        ("decision", "Valid Input?"),
+        ("process", "Call API: POST /api/monitoring"),
+        ("process", "Save monitoring record linked to network_id"),
+        ("db", DB + "\nmonitoring collection"),
+        ("decision", "Connection OK?\n(latency / packet loss normal)",
+         [("process", "Flag network issue -> follow up\nvia Call Center & Support", {"color": "yellow"}),
+          ("terminator", "End")], {"no_label": "No"}),
+        ("process", "Show Success & refresh monitoring history", {"color": "green"}),
+        ("terminator", "End"),
+    ]))
+
+    flows.append(("module-support", "11. Call Center & Support", "MGM ISP - Call Center & Support System Flow", [
+        ("terminator", "Start - Admin / Staff / Customer"),
+        ("process", "Open 'Call Center & Support' from sidebar"),
+        ("process", "Call API: GET /api/complaints\n(Customer sees own cases only)"),
+        ("io", "Display support cases\n(Code, Customer, Type, Date, Description, Status, Staff)"),
+        ("process", "Click '+ Add Complaint'\n(Customer can create own complaint)"),
+        ("io", "Select Customer (auto for Customer role), input\nType, Date, Description"),
+        ("decision", "Valid Input?"),
+        ("process", "Generate code CMP-0001 (auto)\n& assign staff"),
+        ("process", "Call API: POST /api/complaints"),
+        ("db", DB + "\ncomplaints collection"),
+        ("decision", "Case Resolved?",
+         [("process", "Set Status = Open / In Progress\n& follow up later", {"color": "yellow"}),
+          ("terminator", "End")], {"no_label": "No"}),
+        ("process", "Set Status = Resolved / Closed", {"color": "green"}),
+        ("process", "Refresh list & show Success message", {"color": "green"}),
+        ("terminator", "End"),
+    ]))
+
+    flows.append(("module-payments", "12. Payments", "MGM ISP - Payments System Flow", [
+        ("terminator", "Start - Admin / Staff"),
+        ("process", "Open 'Payments' from sidebar"),
+        ("process", "Call API: GET /api/payments"),
+        ("io", "Display payments\n(Code, Customer, Subscription, Date, Amount, Method, Status)"),
+        ("process", "Click '+ Add Payment'"),
+        ("io", "Select Customer & Subscription, input Date,\nAmount, Method, Status (Paid / Pending)"),
+        ("decision", "Valid Input?"),
+        ("process", "Call API: POST /api/payments"),
+        ("process", "Save payment record linked to\ncustomer_id & subscription_id"),
+        ("db", DB + "\npayments collection"),
+        ("decision", "Status = Paid?",
+         [("process", "Keep as Pending -> not counted\nin revenue", {"color": "yellow"}),
+          ("terminator", "End")], {"no_label": "No"}),
+        ("process", "Add Amount to Monthly Revenue &\n'Paid This Month' on Dashboard", {"color": "green"}),
+        ("terminator", "End"),
+    ]))
+
+    flows.append(("module-invoices", "13. Invoices", "MGM ISP - Invoices System Flow", [
+        ("terminator", "Start - Admin / Staff"),
+        ("process", "Open 'Invoices' from sidebar"),
+        ("process", "Call API: GET /api/invoices"),
+        ("io", "Display invoices\n(Invoice No., Customer, Date, Due Date, Total, Status)"),
+        ("process", "Click '+ Add Invoice'"),
+        ("io", "Input Invoice No., select Customer, Date,\nDue Date, Total, Status (Paid / Unpaid)"),
+        ("decision", "Valid Input?"),
+        ("process", "Call API: POST /api/invoices"),
+        ("process", "Save invoice record linked to customer_id"),
+        ("db", DB + "\ninvoices collection"),
+        ("decision", "Status = Paid?",
+         [("process", "Keep Unpaid -> show in pending\ninvoice list", {"color": "yellow"}),
+          ("terminator", "End")], {"no_label": "No"}),
+        ("process", "Increment 'Invoices Paid' progress\nbar on Dashboard", {"color": "green"}),
+        ("terminator", "End"),
+    ]))
+
+    flows.append(("module-staff", "14. Staff Records", "MGM ISP - Staff Records System Flow", [
+        ("terminator", "Start - Admin"),
+        ("process", "Open 'Staff Records' from sidebar"),
+        ("process", "Call API: GET /api/staff"),
+        ("io", "Display staff list\n(Code, Name, Department, Position, Level, Phone, Status)"),
+        ("process", "Click '+ Add Staff' (or Edit / Delete)"),
+        ("io", "Input: Code, Staff Name, Department, Position,\nLevel, Phone, Status"),
+        ("decision", "Valid Input?"),
+        ("process", "Call API: POST /api/staff"),
+        ("process", "Save staff record"),
+        ("db", DB + "\nstaff collection"),
+        ("process", "Refresh staff list & show Success message", {"color": "green"}),
+        ("terminator", "End"),
+    ]))
+
+    flows.append(("module-security", "15. Security & Access", "MGM ISP - Security & Access System Flow", [
+        ("terminator", "Start - Admin"),
+        ("process", "Open 'Security & Access' from sidebar"),
+        ("process", "Call API: GET /api/users\n(password is never returned)"),
+        ("io", "Display accounts\n(Username, Role, linked Customer, Status, Last Login)"),
+        ("process", "Click '+ Add User' (or Edit / Delete)"),
+        ("io", "Input Username, Role (Admin / Customer),\nCustomer link, Password (12-128 chars), Status"),
+        ("decision", "Role rules valid?"),
+        ("process", "If Role = Customer -> require linked Customer\nIf Role = Admin -> remove customer link"),
+        ("process", "Hash password with scrypt (salt + hash)"),
+        ("process", "Call API: POST /api/users"),
+        ("db", DB + "\nusers collection"),
+        ("process", "Refresh accounts & show Success message", {"color": "green"}),
+        ("terminator", "End"),
+    ]))
+
+    flows.append(("module-promotions", "16. Promotions", "MGM ISP - Promotions System Flow", [
+        ("terminator", "Start - Admin / Staff"),
+        ("process", "Open 'Promotions' from sidebar"),
+        ("process", "Call API: GET /api/promotions"),
+        ("io", "Display promotions\n(Code, Name, Type, Value, Start Date, End Date, Status)"),
+        ("process", "Click '+ Add Promotion'"),
+        ("io", "Input Code, Name, Type, Value,\nStart Date, End Date, Status"),
+        ("decision", "Valid Input?"),
+        ("process", "Call API: POST /api/promotions"),
+        ("process", "Save promotion record"),
+        ("db", DB + "\npromotions collection"),
+        ("process", "Refresh promotions & show Success message", {"color": "green"}),
+        ("terminator", "End"),
+    ]))
+
+    flows.append(("module-reports", "17. Reports", "MGM ISP - Reports System Flow", [
+        ("terminator", "Start - Admin"),
+        ("process", "Open 'Reports' from sidebar"),
+        ("process", "Call API: GET /api/reports"),
+        ("predefined", "Group records by status:\ncustomers, subscriptions, payments (sum amount),\nnetworks, complaints"),
+        ("db", DB + "\naggregate counts & totals", "Aggregate"),
+        ("decision", "Records found?",
+         [("process", "Display 'No data'", {"color": "yellow"}), ("terminator", "End")],
+         {"no_label": "No"}),
+        ("io", "Display summary reports & status charts"),
+        ("terminator", "End"),
+    ]))
+
+    return [build_module_diagram(fid, page, title, steps) for fid, page, title, steps in flows]
+
+
 def write_drawio(diagrams):
     pages = []
     for d in diagrams:
@@ -429,8 +799,9 @@ def render_png(diagram):
     if not chrome:
         print("  (Chrome/Edge not found - skipped PNG export, open the .svg manually)")
         return
-    svg = (OUT / f"{diagram['id']}.svg").resolve()
-    png = OUT / f"{diagram['id']}.png"
+    out_dir = OUT / diagram.get("subdir", "")
+    svg = (out_dir / f"{diagram['id']}.svg").resolve()
+    png = out_dir / f"{diagram['id']}.png"
     w, h = diagram["w"], diagram["h"] + TOP_PAD
     subprocess.run([
         chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars",
@@ -438,15 +809,17 @@ def render_png(diagram):
         f"--screenshot={png}", f"--window-size={w},{h}", svg.as_uri(),
     ], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if png.exists():
-        print("  png:", png.name, f"{w}x{h}")
+        print("  png:", diagram.get("subdir", "") + "/" + png.name if diagram.get("subdir") else png.name, f"{w}x{h}")
 
 
 def main():
-    diagrams = [diagram_system_flow(), diagram_add_customer(), diagram_deployment()]
+    diagrams = [diagram_system_flow(), diagram_add_customer(), diagram_deployment()] + module_specs()
     write_drawio(diagrams)
     for d in diagrams:
+        out_dir = OUT / d.get("subdir", "")
+        out_dir.mkdir(parents=True, exist_ok=True)
         svg = to_svg(d)
-        (OUT / f"{d['id']}.svg").write_text(svg, encoding="utf-8")
+        (out_dir / f"{d['id']}.svg").write_text(svg, encoding="utf-8")
         print("wrote", d["id"], f"{d['w']}x{d['h']}")
         render_png(d)
 

@@ -192,7 +192,8 @@ Open http://localhost:3000 — health check at http://localhost:3000/api/health
 
 | តម្រូវការ | ស្ថានភាព | ឯកសារ |
 | ---------- | -------- | ------ |
-| System Flow Diagram (flowchart symbols + Login flow + module flow) | ✅ បង្កើតរួច | `docs/diagrams/MGM_ISP_Diagrams.drawio` (កែបានក្នុង app.diagrams.net), `docs/diagrams/*.png` |
+| System Flow Diagram (flowchart symbols + Login flow + module flow) | ✅ បង្កើតរួច ១៧ page | `docs/diagrams/MGM_ISP_Diagrams.drawio` (កែបានក្នុង app.diagrams.net), `docs/diagrams/*.png`, `docs/diagrams/modules/*.png` |
+| System Flow ម៉ូឌុលនីមួយៗ (14 ម៉ូឌុលតាម sidebar) | ✅ បង្កើតរួច | `docs/MODULE_FLOWS.md`, `docs/diagrams/modules/` |
 | Deployment / Project Architecture (GitHub/GitLab → Hosting → Go Live → DB) | ✅ Diagram រួច / ⏳ Hosting ត្រូវ deploy | `docs/diagrams/deployment-flow.png`, `render.yaml` |
 | ពន្យល់ diagram | ✅ | `docs/SYSTEM_FLOW.md` |
 | ត្រួតពិនិត្យតម្រូវការទាំងអស់ | ✅ | `docs/REQUIREMENTS_CHECKLIST.md` |

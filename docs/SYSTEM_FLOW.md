@@ -2,9 +2,13 @@
 
 ឯកសារនេះពន្យល់អំពី Diagram ទាំង ៣ ដែលបង្កើតតាមទម្រង់ដែលគ្រូបង្រៀនក្នុងវីដេអូ `SA_II-Midterm-Part2.wmv` និង `SA_II-SystemFlow.wmv`។
 
-- File កែបាន (editable): [`MGM_ISP_Diagrams.drawio`](diagrams/MGM_ISP_Diagrams.drawio) — បើកនៅ https://app.diagrams.net (File → Open from → Device) មាន ៣ page។
-- File រូបភាព: `docs/diagrams/*.png` និង `*.svg`
+- File កែបាន (editable): [`MGM_ISP_Diagrams.drawio`](diagrams/MGM_ISP_Diagrams.drawio) — បើកនៅ https://app.diagrams.net (File → Open from → Device) មាន **17 page**: page 1–3 ជា System Flow, Customers, Deployment ហើយ page 4–17 ជា System Flow ម៉ូឌុលនីមួយៗ (មើល [MODULE_FLOWS.md](MODULE_FLOWS.md))។
+- File រូបភាព: `docs/diagrams/*.png` (3 សំខាន់) និង `docs/diagrams/modules/*.png` (14 ម៉ូឌុល)
 - បង្កើតឡើងវិញ: `python docs/diagrams/generate_diagrams.py` (ត្រូវការ Python + Chrome/Edge សម្រាប់ export PNG)
+
+## Module Flows (14 ម៉ូឌុល)
+
+System Flow ដាច់ដោយឡែកសម្រាប់រាល់ menu ក្នុង sidebar — សូមមើល [MODULE_FLOWS.md](MODULE_FLOWS.md) (មានតារាង API, collection និងរូបភាពនីមួយៗ)។
 
 ---
 
